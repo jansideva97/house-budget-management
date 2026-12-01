@@ -120,11 +120,29 @@ export class MonthlyReportComponent implements OnInit, OnDestroy {
   emailReport(): void {
     if (!this.summary) return;
     this.sendingEmail = true;
-    const { base64, fileName } = this.excel.getMonthlyExcelBase64(this.summary, this.monthYear);
-    this.api.sendMonthlyEmail({ monthYear: this.monthYear, monthLabel: this.monthYear, fileName, excelBase64: base64 }).subscribe({
+    const excelData = this.excel.getMonthlyExcelBase64(this.summary, this.monthYear);
+    const pdfData = this.excel.getMonthlyPdfBase64(this.summary, this.monthYear);
+
+    this.api.sendMonthlyEmail({
+      monthYear: this.monthYear,
+      monthLabel: this.monthYear,
+      fileName: excelData.fileName,
+      excelBase64: excelData.base64,
+      pdfFileName: pdfData.fileName,
+      pdfBase64: pdfData.base64,
+      summary: {
+        totalReceived: this.summary.totalReceived,
+        cashExpenses: this.summary.cashExpenses,
+        bankExpenses: this.summary.bankExpenses,
+        totalExpenses: this.summary.totalExpenses,
+        cashBalance: this.summary.cashBalance,
+        bankBalance: this.summary.bankBalance,
+        remainingBalance: this.summary.remainingBalance
+      }
+    }).subscribe({
       next: res => {
         this.sendingEmail = false;
-        alert('Monthly report emailed to ' + res.recipient);
+        alert('Monthly PDF & Excel report emailed to ' + res.recipient);
       },
       error: err => {
         this.sendingEmail = false;

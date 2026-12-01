@@ -36,3 +36,5 @@ export interface DashboardSummary {
   categoryTotals: { [key: string]: number };
   transactions: Transaction[];
 }
+
+

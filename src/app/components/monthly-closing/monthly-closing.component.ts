@@ -87,13 +87,31 @@ export class MonthlyClosingComponent implements OnInit {
   step2Email(): void {
     if (!this.summary) return;
     this.busy = true;
-    const { base64, fileName } = this.excel.getMonthlyExcelBase64(this.summary, this.monthYear);
-    this.lastFileName = fileName;
-    this.api.sendMonthlyEmail({ monthYear: this.monthYear, monthLabel: this.monthYear, fileName, excelBase64: base64 }).subscribe({
+    const excelData = this.excel.getMonthlyExcelBase64(this.summary, this.monthYear);
+    const pdfData = this.excel.getMonthlyPdfBase64(this.summary, this.monthYear);
+    this.lastFileName = pdfData.fileName;
+
+    this.api.sendMonthlyEmail({
+      monthYear: this.monthYear,
+      monthLabel: this.monthYear,
+      fileName: excelData.fileName,
+      excelBase64: excelData.base64,
+      pdfFileName: pdfData.fileName,
+      pdfBase64: pdfData.base64,
+      summary: {
+        totalReceived: this.summary.totalReceived,
+        cashExpenses: this.summary.cashExpenses,
+        bankExpenses: this.summary.bankExpenses,
+        totalExpenses: this.summary.totalExpenses,
+        cashBalance: this.summary.cashBalance,
+        bankBalance: this.summary.bankBalance,
+        remainingBalance: this.summary.remainingBalance
+      }
+    }).subscribe({
       next: res => {
         this.busy = false;
         this.emailStatus = 'EMAIL_SENT';
-        this.statusMsg = 'Email sent to ' + res.recipient;
+        this.statusMsg = 'PDF & Excel report emailed to ' + res.recipient;
       },
       error: err => {
         this.busy = false;

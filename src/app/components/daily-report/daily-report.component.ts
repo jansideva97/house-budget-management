@@ -18,6 +18,9 @@ import { Transaction } from '../../models/budget.models';
           <button class="btn btn-danger" (click)="downloadPdf()" [disabled]="!transactions.length">
             <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
           </button>
+          <button class="btn btn-primary" (click)="emailReport()" [disabled]="!transactions.length || sendingEmail">
+            <i class="bi bi-envelope me-1"></i>{{ sendingEmail ? 'Sending...' : 'Email Report' }}
+          </button>
         </div>
       </div>
 
@@ -54,6 +57,7 @@ export class DailyReportComponent implements OnInit {
   dailyExpense = 0;
   cashExpense = 0;
   onlineExpense = 0;
+  sendingEmail = false;
 
   constructor(private api: ApiService, private excel: ExcelService) {}
 
@@ -83,5 +87,39 @@ export class DailyReportComponent implements OnInit {
 
   downloadPdf(): void {
     this.excel.exportDailyPdf(this.selectedDate, this.transactions);
+  }
+
+  emailReport(): void {
+    if (!this.transactions.length) return;
+    this.sendingEmail = true;
+    const excelData = this.excel.getDailyExcelBase64(this.selectedDate, this.transactions);
+    const pdfData = this.excel.getDailyPdfBase64(this.selectedDate, this.transactions);
+
+    this.api.sendMonthlyEmail({
+      reportType: 'DAILY',
+      reportTitle: 'Daily Household Budget Report',
+      monthYear: this.selectedDate.substring(0, 7),
+      monthLabel: this.selectedDate,
+      fileName: excelData.fileName,
+      excelBase64: excelData.base64,
+      pdfFileName: pdfData.fileName,
+      pdfBase64: pdfData.base64,
+      summary: {
+        totalReceived: this.dailyIncome,
+        cashExpenses: this.cashExpense,
+        bankExpenses: this.onlineExpense,
+        totalExpenses: this.dailyExpense,
+        remainingBalance: this.dailyIncome - this.dailyExpense
+      }
+    }).subscribe({
+      next: res => {
+        this.sendingEmail = false;
+        alert('Daily PDF & Excel report emailed to ' + res.recipient);
+      },
+      error: err => {
+        this.sendingEmail = false;
+        alert('Email failed: ' + err.message);
+      }
+    });
   }
 }

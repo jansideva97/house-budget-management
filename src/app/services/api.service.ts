@@ -60,11 +60,27 @@ export class ApiService {
       map(res => res.data)
     );
   }
-
-  sendMonthlyEmail(payload: { monthYear: string; monthLabel: string; fileName: string; excelBase64: string; email?: string }): Observable<any> {
-    return this.post('sendMonthlyEmail', payload);
+sendMonthlyEmail(payload: {
+    reportType?: 'DAILY' | 'MONTHLY';
+    reportTitle?: string;
+    monthYear: string;
+    monthLabel: string;
+    fileName: string;
+    excelBase64: string;
+    pdfFileName?: string;
+    pdfBase64?: string;
+    summary?: {
+      totalReceived: number;
+      cashExpenses: number;
+      bankExpenses: number;
+      totalExpenses: number;
+      cashBalance?: number;
+      bankBalance?: number;
+      remainingBalance: number;
+    };
+  }): Observable<any> {
+    return this.post<any>('sendMonthlyReportEmail', payload);
   }
-
   closeMonth(payload: { monthYear: string; fileName: string; emailStatus: string }): Observable<any> {
     return this.post('closeMonth', payload);
   }
@@ -78,4 +94,5 @@ export class ApiService {
   saveSettings(email: string): Observable<any> {
     return this.post('saveSettings', { email });
   }
+  
 }

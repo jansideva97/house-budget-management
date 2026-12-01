@@ -7,9 +7,9 @@ import { DashboardSummary, Transaction } from '../models/budget.models';
 @Injectable({ providedIn: 'root' })
 export class ExcelService {
 
-  // ==================== EXCEL EXPORTS ====================
+  // ==================== DAILY EXCEL & PDF ====================
 
-  exportDailyExcel(date: string, transactions: Transaction[]): void {
+  private buildDailyWorkbook(date: string, transactions: Transaction[]): { workbook: XLSX.WorkBook; fileName: string } {
     const incomes = transactions.filter(t => t.type === 'INCOME');
     const expenses = transactions.filter(t => t.type === 'EXPENSE');
     const cashTxns = transactions.filter(t => t.type === 'CASH_ALLOCATION' || t.type === 'CASH_RETURN');
@@ -39,8 +39,71 @@ export class ExcelService {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), 'Transactions');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cashTxns), 'Cash Details');
 
-    XLSX.writeFile(wb, `House_Budget_${date}.xlsx`);
+    return { workbook: wb, fileName: `House_Budget_${date}.xlsx` };
   }
+
+  exportDailyExcel(date: string, transactions: Transaction[]): void {
+    const { workbook, fileName } = this.buildDailyWorkbook(date, transactions);
+    XLSX.writeFile(workbook, fileName);
+  }
+
+  getDailyExcelBase64(date: string, transactions: Transaction[]): { base64: string; fileName: string } {
+    const { workbook, fileName } = this.buildDailyWorkbook(date, transactions);
+    const base64 = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+    return { base64, fileName };
+  }
+
+  private buildDailyPdfDoc(date: string, transactions: Transaction[]): { doc: jsPDF; fileName: string } {
+    const doc = new jsPDF();
+    const fileName = `House_Budget_${date}.pdf`;
+    const totalIncome = transactions.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
+
+    doc.setFontSize(16);
+    doc.text(`Household Budget - Daily Report (${date})`, 14, 18);
+
+    autoTable(doc, {
+      startY: 24,
+      head: [['Metric', 'Amount (INR)']],
+      body: [
+        ['Daily Received', `Rs. ${totalIncome.toLocaleString('en-IN')}`],
+        ['Daily Expenses', `Rs. ${totalExpense.toLocaleString('en-IN')}`],
+        ['Daily Net Balance', `Rs. ${(totalIncome - totalExpense).toLocaleString('en-IN')}`]
+      ],
+      theme: 'grid',
+      headStyles: { fillColor: [13, 110, 253] }
+    });
+
+    autoTable(doc, {
+      startY: (doc as any).lastAutoTable.finalY + 10,
+      head: [['Type', 'Category', 'Mode', 'Description', 'Amount (INR)']],
+      body: transactions.map(t => [
+        t.type,
+        t.category,
+        t.paymentMode,
+        t.description || '-',
+        `Rs. ${t.amount.toLocaleString('en-IN')}`
+      ]),
+      theme: 'striped',
+      headStyles: { fillColor: [33, 37, 41] }
+    });
+
+    return { doc, fileName };
+  }
+
+  exportDailyPdf(date: string, transactions: Transaction[]): void {
+    const { doc, fileName } = this.buildDailyPdfDoc(date, transactions);
+    doc.save(fileName);
+  }
+
+  getDailyPdfBase64(date: string, transactions: Transaction[]): { base64: string; fileName: string } {
+    const { doc, fileName } = this.buildDailyPdfDoc(date, transactions);
+    const dataUri = doc.output('datauristring');
+    const base64 = dataUri.split(',')[1];
+    return { base64, fileName };
+  }
+
+  // ==================== MONTHLY EXCEL & PDF ====================
 
   buildMonthlyWorkbook(summary: DashboardSummary, monthLabel: string): { workbook: XLSX.WorkBook; fileName: string } {
     const wb = XLSX.utils.book_new();
@@ -118,46 +181,7 @@ export class ExcelService {
     return { base64, fileName };
   }
 
-  // ==================== PDF EXPORTS ====================
-
-  exportDailyPdf(date: string, transactions: Transaction[]): void {
-    const doc = new jsPDF();
-    const totalIncome = transactions.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
-    const totalExpense = transactions.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
-
-    doc.setFontSize(16);
-    doc.text(`Household Budget - Daily Report (${date})`, 14, 18);
-
-    autoTable(doc, {
-      startY: 24,
-      head: [['Metric', 'Amount (INR)']],
-      body: [
-        ['Daily Received', `Rs. ${totalIncome.toLocaleString('en-IN')}`],
-        ['Daily Expenses', `Rs. ${totalExpense.toLocaleString('en-IN')}`],
-        ['Daily Net Balance', `Rs. ${(totalIncome - totalExpense).toLocaleString('en-IN')}`]
-      ],
-      theme: 'grid',
-      headStyles: { fillColor: [13, 110, 253] }
-    });
-
-    autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 10,
-      head: [['Type', 'Category', 'Mode', 'Description', 'Amount (INR)']],
-      body: transactions.map(t => [
-        t.type,
-        t.category,
-        t.paymentMode,
-        t.description || '-',
-        `Rs. ${t.amount.toLocaleString('en-IN')}`
-      ]),
-      theme: 'striped',
-      headStyles: { fillColor: [33, 37, 41] }
-    });
-
-    doc.save(`House_Budget_${date}.pdf`);
-  }
-
-  downloadMonthlyPdf(summary: DashboardSummary, monthLabel: string): string {
+  private buildMonthlyPdfDoc(summary: DashboardSummary, monthLabel: string): { doc: jsPDF; fileName: string } {
     const doc = new jsPDF();
     const safeLabel = monthLabel.replace(/\s+/g, '_');
     const fileName = `House_Budget_${safeLabel}.pdf`;
@@ -213,7 +237,19 @@ export class ExcelService {
       });
     }
 
+    return { doc, fileName };
+  }
+
+  downloadMonthlyPdf(summary: DashboardSummary, monthLabel: string): string {
+    const { doc, fileName } = this.buildMonthlyPdfDoc(summary, monthLabel);
     doc.save(fileName);
     return fileName;
+  }
+
+  getMonthlyPdfBase64(summary: DashboardSummary, monthLabel: string): { base64: string; fileName: string } {
+    const { doc, fileName } = this.buildMonthlyPdfDoc(summary, monthLabel);
+    const dataUri = doc.output('datauristring');
+    const base64 = dataUri.split(',')[1];
+    return { base64, fileName };
   }
 }
