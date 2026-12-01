@@ -1,48 +1,92 @@
-<!-- src/app/app.component.html -->
 <div class="d-flex flex-column flex-md-row min-vh-100 bg-light">
+  <!-- Mobile Top Navbar -->
   <nav class="navbar navbar-dark bg-primary d-md-none px-3">
-    <span class="navbar-brand fw-bold">My House Budget</span>
+    <span class="navbar-brand fw-bold"><i class="bi bi-wallet2 me-2"></i>My House Budget</span>
     <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
       <i class="bi bi-list fs-4"></i>
     </button>
   </nav>
 
+  <!-- Desktop Left Sidebar -->
   <aside class="d-none d-md-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="width: 250px;">
     <h5 class="fw-bold text-primary mb-4"><i class="bi bi-wallet2 me-2"></i>My House Budget</h5>
     <ul class="nav nav-pills flex-column gap-1">
-      <li class="nav-item"><a routerLink="/dashboard" routerLinkActive="active" class="nav-link"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-      <li class="nav-item"><a routerLink="/income" routerLinkActive="active" class="nav-link"><i class="bi bi-cash-stack me-2"></i>Income</a></li>
-      <li class="nav-item"><a routerLink="/cash-in-hand" routerLinkActive="active" class="nav-link"><i class="bi bi-safe me-2"></i>Cash in Hand</a></li>
-      <li class="nav-item"><a routerLink="/add-expense" routerLinkActive="active" class="nav-link"><i class="bi bi-plus-circle me-2"></i>Add Expense</a></li>
-      <li class="nav-item"><a routerLink="/expense-history" routerLinkActive="active" class="nav-link"><i class="bi bi-clock-history me-2"></i>Expense History</a></li>
-      <li class="nav-item"><a routerLink="/daily-report" routerLinkActive="active" class="nav-link"><i class="bi bi-calendar-day me-2"></i>Daily Report</a></li>
-      <li class="nav-item"><a routerLink="/monthly-report" routerLinkActive="active" class="nav-link"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Monthly Report</a></li>
-      <li class="nav-item"><a routerLink="/monthly-closing" routerLinkActive="active" class="nav-link"><i class="bi bi-lock me-2"></i>Monthly Closing</a></li>
-      <li class="nav-item"><a routerLink="/settings" routerLinkActive="active" class="nav-link"><i class="bi bi-gear me-2"></i>Settings</a></li>
+      <li class="nav-item">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/income" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-cash-stack me-2"></i>Income
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/cash-in-hand" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-safe me-2"></i>Cash in Hand
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/add-expense" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-plus-circle me-2"></i>Add Expense
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/expense-history" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-clock-history me-2"></i>Expense History
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/daily-report" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-calendar-day me-2"></i>Daily Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/monthly-report" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-file-earmark-spreadsheet me-2"></i>Monthly Report
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/monthly-closing" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-lock me-2"></i>Monthly Closing
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/settings" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-gear me-2"></i>Settings
+        </a>
+      </li>
     </ul>
   </aside>
 
+  <!-- Mobile Offcanvas Drawer -->
   <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
     <div class="offcanvas-header">
-      <h5 class="offcanvas-title fw-bold text-primary">My House Budget</h5>
+      <h5 class="offcanvas-title fw-bold text-primary"><i class="bi bi-wallet2 me-2"></i>My House Budget</h5>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body">
       <ul class="nav nav-pills flex-column gap-2" data-bs-dismiss="offcanvas">
-        <li><a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a></li>
-        <li><a routerLink="/income" routerLinkActive="active" class="nav-link">Income</a></li>
-        <li><a routerLink="/cash-in-hand" routerLinkActive="active" class="nav-link">Cash in Hand</a></li>
-        <li><a routerLink="/add-expense" routerLinkActive="active" class="nav-link">Add Expense</a></li>
-        <li><a routerLink="/expense-history" routerLinkActive="active" class="nav-link">Expense History</a></li>
-        <li><a routerLink="/daily-report" routerLinkActive="active" class="nav-link">Daily Report</a></li>
-        <li><a routerLink="/monthly-report" routerLinkActive="active" class="nav-link">Monthly Report</a></li>
-        <li><a routerLink="/monthly-closing" routerLinkActive="active" class="nav-link">Monthly Closing</a></li>
-        <li><a routerLink="/settings" routerLinkActive="active" class="nav-link">Settings</a></li>
+        <li><a routerLink="/dashboard" routerLinkActive="active" class="nav-link"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+        <li><a routerLink="/income" routerLinkActive="active" class="nav-link"><i class="bi bi-cash-stack me-2"></i>Income</a></li>
+        <li><a routerLink="/cash-in-hand" routerLinkActive="active" class="nav-link"><i class="bi bi-safe me-2"></i>Cash in Hand</a></li>
+        <li><a routerLink="/add-expense" routerLinkActive="active" class="nav-link"><i class="bi bi-plus-circle me-2"></i>Add Expense</a></li>
+        <li><a routerLink="/expense-history" routerLinkActive="active" class="nav-link"><i class="bi bi-clock-history me-2"></i>Expense History</a></li>
+        <li><a routerLink="/daily-report" routerLinkActive="active" class="nav-link"><i class="bi bi-calendar-day me-2"></i>Daily Report</a></li>
+        <li><a routerLink="/monthly-report" routerLinkActive="active" class="nav-link"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Monthly Report</a></li>
+        <li><a routerLink="/monthly-closing" routerLinkActive="active" class="nav-link"><i class="bi bi-lock me-2"></i>Monthly Closing</a></li>
+        <li><a routerLink="/settings" routerLinkActive="active" class="nav-link"><i class="bi bi-gear me-2"></i>Settings</a></li>
       </ul>
     </div>
   </div>
 
-  <main class="flex-grow-1 p-3 p-md-4">
+  <!-- Main Content Area with Compact Centered Highlight Loader -->
+  <main class="flex-grow-1 p-3 p-md-4 position-relative">
+    <div *ngIf="loadingService.loading$ | async" class="center-loader-box">
+      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+      <span class="fw-semibold text-dark small">Syncing with Google Sheets...</span>
+    </div>
+
     <router-outlet></router-outlet>
   </main>
 </div>

@@ -11,10 +11,13 @@ import { DashboardSummary } from '../../models/budget.models';
     <div class="container-fluid">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <h3 class="fw-bold mb-0">Monthly Financial Report</h3>
-        <div class="d-flex gap-2">
-          <input type="month" class="form-control" [(ngModel)]="monthYear" (change)="load()">
+        <div class="d-flex flex-wrap gap-2">
+          <input type="month" class="form-control w-auto" [(ngModel)]="monthYear" (change)="load()">
           <button class="btn btn-success" (click)="download()" [disabled]="!summary">
-            <i class="bi bi-file-earmark-excel me-1"></i>Download Monthly Excel
+            <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+          </button>
+          <button class="btn btn-danger" (click)="downloadPdf()" [disabled]="!summary">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
           </button>
           <button class="btn btn-primary" (click)="emailReport()" [disabled]="!summary || sendingEmail">
             <i class="bi bi-envelope me-1"></i>{{ sendingEmail ? 'Sending...' : 'Email Report' }}
@@ -60,13 +63,20 @@ export class MonthlyReportComponent implements OnInit, OnDestroy {
 
   constructor(private api: ApiService, private excel: ExcelService) {}
 
-  ngOnInit(): void { this.load(); }
-  ngOnDestroy(): void { this.trendChart?.destroy(); }
+  ngOnInit(): void {
+    this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.trendChart?.destroy();
+  }
 
   load(): void {
-    this.api.getDashboard(this.monthYear).subscribe(res => {
-      this.summary = res;
-      setTimeout(() => this.renderDailyTrendChart(), 0);
+    this.api.getDashboard(this.monthYear).subscribe({
+      next: res => {
+        this.summary = res;
+        setTimeout(() => this.renderDailyTrendChart(), 0);
+      }
     });
   }
 
@@ -101,6 +111,10 @@ export class MonthlyReportComponent implements OnInit, OnDestroy {
 
   download(): void {
     if (this.summary) this.excel.downloadMonthlyExcel(this.summary, this.monthYear);
+  }
+
+  downloadPdf(): void {
+    if (this.summary) this.excel.downloadMonthlyPdf(this.summary, this.monthYear);
   }
 
   emailReport(): void {

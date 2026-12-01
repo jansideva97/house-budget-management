@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { DashboardSummary, Transaction } from '../models/budget.models';
 
 @Injectable({ providedIn: 'root' })
 export class ExcelService {
+
+  // ==================== EXCEL EXPORTS ====================
 
   exportDailyExcel(date: string, transactions: Transaction[]): void {
     const incomes = transactions.filter(t => t.type === 'INCOME');
@@ -112,5 +116,104 @@ export class ExcelService {
     const { workbook, fileName } = this.buildMonthlyWorkbook(summary, monthLabel);
     const base64 = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
     return { base64, fileName };
+  }
+
+  // ==================== PDF EXPORTS ====================
+
+  exportDailyPdf(date: string, transactions: Transaction[]): void {
+    const doc = new jsPDF();
+    const totalIncome = transactions.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
+
+    doc.setFontSize(16);
+    doc.text(`Household Budget - Daily Report (${date})`, 14, 18);
+
+    autoTable(doc, {
+      startY: 24,
+      head: [['Metric', 'Amount (INR)']],
+      body: [
+        ['Daily Received', `Rs. ${totalIncome.toLocaleString('en-IN')}`],
+        ['Daily Expenses', `Rs. ${totalExpense.toLocaleString('en-IN')}`],
+        ['Daily Net Balance', `Rs. ${(totalIncome - totalExpense).toLocaleString('en-IN')}`]
+      ],
+      theme: 'grid',
+      headStyles: { fillColor: [13, 110, 253] }
+    });
+
+    autoTable(doc, {
+      startY: (doc as any).lastAutoTable.finalY + 10,
+      head: [['Type', 'Category', 'Mode', 'Description', 'Amount (INR)']],
+      body: transactions.map(t => [
+        t.type,
+        t.category,
+        t.paymentMode,
+        t.description || '-',
+        `Rs. ${t.amount.toLocaleString('en-IN')}`
+      ]),
+      theme: 'striped',
+      headStyles: { fillColor: [33, 37, 41] }
+    });
+
+    doc.save(`House_Budget_${date}.pdf`);
+  }
+
+  downloadMonthlyPdf(summary: DashboardSummary, monthLabel: string): string {
+    const doc = new jsPDF();
+    const safeLabel = monthLabel.replace(/\s+/g, '_');
+    const fileName = `House_Budget_${safeLabel}.pdf`;
+
+    doc.setFontSize(16);
+    doc.text(`Household Budget - Monthly Report (${monthLabel})`, 14, 18);
+
+    autoTable(doc, {
+      startY: 24,
+      head: [['Summary Item', 'Amount (INR)']],
+      body: [
+        ['Salary 1', `Rs. ${summary.salary1.toLocaleString('en-IN')}`],
+        ['Salary 2', `Rs. ${summary.salary2.toLocaleString('en-IN')}`],
+        ['Other Received', `Rs. ${summary.otherReceived.toLocaleString('en-IN')}`],
+        ['Total Received', `Rs. ${summary.totalReceived.toLocaleString('en-IN')}`],
+        ['Cash Allocation', `Rs. ${summary.cashAllocation.toLocaleString('en-IN')}`],
+        ['Cash Expenses', `Rs. ${summary.cashExpenses.toLocaleString('en-IN')}`],
+        ['Bank / Online Expenses', `Rs. ${summary.bankExpenses.toLocaleString('en-IN')}`],
+        ['Total Expenses', `Rs. ${summary.totalExpenses.toLocaleString('en-IN')}`],
+        ['Cash in Hand Balance', `Rs. ${summary.cashBalance.toLocaleString('en-IN')}`],
+        ['Available Bank Balance', `Rs. ${summary.bankBalance.toLocaleString('en-IN')}`],
+        ['Remaining Balance', `Rs. ${summary.remainingBalance.toLocaleString('en-IN')}`]
+      ],
+      theme: 'grid',
+      headStyles: { fillColor: [13, 110, 253] }
+    });
+
+    const categoryEntries = Object.entries(summary.categoryTotals);
+    if (categoryEntries.length) {
+      autoTable(doc, {
+        startY: (doc as any).lastAutoTable.finalY + 10,
+        head: [['Expense Category', 'Total Spent (INR)']],
+        body: categoryEntries.map(([cat, amt]) => [cat, `Rs. ${amt.toLocaleString('en-IN')}`]),
+        theme: 'striped',
+        headStyles: { fillColor: [25, 135, 84] }
+      });
+    }
+
+    if (summary.transactions.length) {
+      autoTable(doc, {
+        startY: (doc as any).lastAutoTable.finalY + 10,
+        head: [['Date', 'Type', 'Category', 'Mode', 'Description', 'Amount (INR)']],
+        body: summary.transactions.map(t => [
+          t.date,
+          t.type,
+          t.category,
+          t.paymentMode,
+          t.description || '-',
+          `Rs. ${t.amount.toLocaleString('en-IN')}`
+        ]),
+        theme: 'striped',
+        headStyles: { fillColor: [33, 37, 41] }
+      });
+    }
+
+    doc.save(fileName);
+    return fileName;
   }
 }

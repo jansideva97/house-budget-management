@@ -10,10 +10,13 @@ import { Transaction } from '../../models/budget.models';
     <div class="container-fluid">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h3 class="fw-bold mb-0">Daily Expense & Income Report</h3>
-        <div class="d-flex gap-2">
-          <input type="date" class="form-control" [(ngModel)]="selectedDate" (change)="load()">
+        <div class="d-flex flex-wrap gap-2">
+          <input type="date" class="form-control w-auto" [(ngModel)]="selectedDate" (change)="load()">
           <button class="btn btn-success" (click)="downloadExcel()" [disabled]="!transactions.length">
             <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+          </button>
+          <button class="btn btn-danger" (click)="downloadPdf()" [disabled]="!transactions.length">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
           </button>
         </div>
       </div>
@@ -34,6 +37,9 @@ import { Transaction } from '../../models/budget.models';
                 <td>{{ t.type }}</td><td>{{ t.category }}</td><td>{{ t.paymentMode }}</td><td>{{ t.description }}</td>
                 <td class="text-end fw-bold">₹{{ t.amount | number }}</td>
               </tr>
+              <tr *ngIf="!transactions.length">
+                <td colspan="5" class="text-center text-muted py-4">No transactions recorded on {{ selectedDate }}.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -50,20 +56,32 @@ export class DailyReportComponent implements OnInit {
   onlineExpense = 0;
 
   constructor(private api: ApiService, private excel: ExcelService) {}
-  ngOnInit(): void { this.load(); }
+
+  ngOnInit(): void {
+    this.load();
+  }
 
   load(): void {
-    this.api.getTransactionsByDate(this.selectedDate).subscribe(list => {
-      this.transactions = list;
-      this.dailyIncome = list.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
-      const exps = list.filter(t => t.type === 'EXPENSE');
-      this.dailyExpense = exps.reduce((s, t) => s + t.amount, 0);
-      this.cashExpense = exps.filter(t => t.paymentMode === 'Cash').reduce((s, t) => s + t.amount, 0);
-      this.onlineExpense = this.dailyExpense - this.cashExpense;
+    this.api.getTransactionsByDate(this.selectedDate).subscribe({
+      next: list => {
+        this.transactions = list || [];
+        this.dailyIncome = this.transactions.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
+        const exps = this.transactions.filter(t => t.type === 'EXPENSE');
+        this.dailyExpense = exps.reduce((s, t) => s + t.amount, 0);
+        this.cashExpense = exps.filter(t => t.paymentMode === 'Cash').reduce((s, t) => s + t.amount, 0);
+        this.onlineExpense = this.dailyExpense - this.cashExpense;
+      },
+      error: () => {
+        this.transactions = [];
+      }
     });
   }
 
   downloadExcel(): void {
     this.excel.exportDailyExcel(this.selectedDate, this.transactions);
+  }
+
+  downloadPdf(): void {
+    this.excel.exportDailyPdf(this.selectedDate, this.transactions);
   }
 }

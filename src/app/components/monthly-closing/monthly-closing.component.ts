@@ -30,10 +30,17 @@ import { DashboardSummary } from '../../models/budget.models';
         </ul>
 
         <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-outline-success" (click)="step1Download()">1. Download Excel</button>
-          <button class="btn btn-outline-primary" (click)="step2Email()" [disabled]="busy">2. Email Report</button>
+          <button class="btn btn-outline-success" (click)="step1Download()">
+            <i class="bi bi-file-earmark-excel me-1"></i>1. Download Excel
+          </button>
+          <button class="btn btn-outline-danger" (click)="step1DownloadPdf()">
+            <i class="bi bi-file-earmark-pdf me-1"></i>1b. Download PDF
+          </button>
+          <button class="btn btn-outline-primary" (click)="step2Email()" [disabled]="busy">
+            <i class="bi bi-envelope me-1"></i>2. Email Report
+          </button>
           <button class="btn btn-danger fw-bold" (click)="step3ConfirmClose()" [disabled]="summary.isClosed || busy">
-            3. Confirm & Lock Month
+            <i class="bi bi-lock me-1"></i>3. Confirm & Lock Month
           </button>
         </div>
         <div *ngIf="statusMsg" class="alert alert-info mt-3 mb-0">{{ statusMsg }}</div>
@@ -55,16 +62,26 @@ export class MonthlyClosingComponent implements OnInit {
     this.monthYear = d.toISOString().substring(0, 7);
   }
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+  }
 
   load(): void {
-    this.api.getDashboard(this.monthYear).subscribe(res => (this.summary = res));
+    this.api.getDashboard(this.monthYear).subscribe({
+      next: res => (this.summary = res)
+    });
   }
 
   step1Download(): void {
     if (!this.summary) return;
     this.lastFileName = this.excel.downloadMonthlyExcel(this.summary, this.monthYear);
     this.statusMsg = 'Excel exported: ' + this.lastFileName;
+  }
+
+  step1DownloadPdf(): void {
+    if (!this.summary) return;
+    const pdfName = this.excel.downloadMonthlyPdf(this.summary, this.monthYear);
+    this.statusMsg = 'PDF exported: ' + pdfName;
   }
 
   step2Email(): void {
@@ -98,7 +115,10 @@ export class MonthlyClosingComponent implements OnInit {
         this.statusMsg = `Month ${res.closedMonth} is now CLOSED. New month ${res.newOpenMonth} is OPEN.`;
         this.load();
       },
-      error: err => { this.busy = false; alert(err.message); }
+      error: err => {
+        this.busy = false;
+        alert(err.message);
+      }
     });
   }
 }
