@@ -1,0 +1,93 @@
+<div class="container-fluid">
+  <div *ngIf="summary?.previousMonthNeedsClosing" class="alert alert-warning d-flex justify-content-between align-items-center shadow-sm">
+    <div>
+      <strong>Reminder:</strong> Previous month's budget (<strong>{{ summary?.previousMonth }}</strong>) is ready for closing.
+    </div>
+    <a routerLink="/monthly-closing" class="btn btn-warning btn-sm fw-bold">Close Previous Month</a>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h3 class="fw-bold mb-0">Dashboard Overview</h3>
+    <div class="d-flex align-items-center gap-2">
+      <span *ngIf="summary?.isClosed" class="badge bg-danger">CLOSED MONTH</span>
+      <input type="month" class="form-control" [(ngModel)]="selectedMonth" (change)="loadDashboard()">
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+
+  <div *ngIf="summary && !loading">
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+          <div class="card-body">
+            <small class="text-muted">Total Received</small>
+            <h4 class="fw-bold text-success mt-1">₹{{ summary.totalReceived | number }}</h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+          <div class="card-body">
+            <small class="text-muted">Total Expenses</small>
+            <h4 class="fw-bold text-danger mt-1">₹{{ summary.totalExpenses | number }}</h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+          <div class="card-body">
+            <small class="text-muted">Cash in Hand</small>
+            <h4 class="fw-bold text-dark mt-1">₹{{ summary.cashBalance | number }}</h4>
+            <small class="text-muted">Allocated: ₹{{ summary.cashAllocation | number }}</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+          <div class="card-body">
+            <small class="text-muted">Remaining Balance</small>
+            <h4 class="fw-bold text-primary mt-1">₹{{ summary.remainingBalance | number }}</h4>
+            <small class="text-muted">Bank Bal: ₹{{ summary.bankBalance | number }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">Monthly Financial Comparison</div>
+          <div class="card-body" style="height: 300px;">
+            <canvas #overviewBarCanvas></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">Expenses by Category</div>
+          <div class="card-body" style="height: 300px;">
+            <canvas #categoryDoughnutCanvas></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold">Monthly Income Breakdown</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Income Source</th><th class="text-end">Amount</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Salary 1</td><td class="text-end">₹{{ summary.salary1 | number }}</td></tr>
+            <tr><td>Salary 2</td><td class="text-end">₹{{ summary.salary2 | number }}</td></tr>
+            <tr><td>Other Received</td><td class="text-end">₹{{ summary.otherReceived | number }}</td></tr>
+            <tr class="table-primary fw-bold"><td>Total Received</td><td class="text-end">₹{{ summary.totalReceived | number }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

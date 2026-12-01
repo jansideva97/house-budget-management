@@ -1,20 +1,41 @@
 import { NgModule } from '@angular/core';
-import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
+import { BrowserModule } from '@angular/platform-browser';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { IncomeComponent } from './components/income/income.component';
+import { CashInHandComponent } from './components/cash-in-hand/cash-in-hand.component';
+import { AddExpenseComponent } from './components/add-expense/add-expense.component';
+import { ExpenseHistoryComponent } from './components/expense-history/expense-history.component';
+import { DailyReportComponent } from './components/daily-report/daily-report.component';
+import { MonthlyReportComponent } from './components/monthly-report/monthly-report.component';
+import { MonthlyClosingComponent } from './components/monthly-closing/monthly-closing.component';
+import { SettingsComponent } from './components/settings/settings.component';
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    DashboardComponent,
+    IncomeComponent,
+    CashInHandComponent,
+    AddExpenseComponent,
+    ExpenseHistoryComponent,
+    DailyReportComponent,
+    MonthlyReportComponent,
+    MonthlyClosingComponent,
+    SettingsComponent
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    FormsModule,
+    ReactiveFormsModule,
+    HttpClientModule
   ],
-  providers: [
-    provideClientHydration()
-  ],
+  providers: [],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
