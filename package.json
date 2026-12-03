@@ -4,8 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "prebuild": "node scripts/set-version.js",
     "build": "ng build",
-    "deploy:gh": "ng build --configuration production --base-href /house-budget-management/ && copy dist\\house-budget-management\\browser\\index.html dist\\house-budget-management\\browser\\404.html && npx angular-cli-ghpages --dir=dist/house-budget-management/browser"
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "deploy:gh": "node scripts/set-version.js && ng deploy --base-href=/house-budget-management/"
   },
   "private": true,
   "dependencies": {
