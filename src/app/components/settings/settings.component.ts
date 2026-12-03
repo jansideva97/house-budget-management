@@ -1,83 +1,77 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
-import { Category } from '../../models/budget.models';
 
 @Component({
   selector: 'app-settings',
   standalone: false,
   template: `
-    <div class="container" style="max-width: 750px;">
-      <h3 class="fw-bold mb-4">Settings & Category Master</h3>
-
-      <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold">Monthly Report Email</h5>
-        <div class="input-group mt-2">
-          <input type="email" class="form-control" [(ngModel)]="email" placeholder="your-email@gmail.com">
-          <button class="btn btn-primary" (click)="saveEmail()">Save Email</button>
-        </div>
-      </div>
-
+    <div class="container" style="max-width: 600px;">
+      <h3 class="fw-bold mb-3">Application Settings</h3>
       <div class="card border-0 shadow-sm p-4">
-        <h5 class="fw-bold mb-3">Add or Rename Expense Category</h5>
-        <div class="row g-2 mb-3">
-          <div class="col-md-5">
-            <select class="form-select" [(ngModel)]="newCat.group">
-              <option value="Loan payments">A. Loan payments</option>
-              <option value="Savings and investments">B. Savings and investments</option>
-              <option value="Household expenses">C. Household expenses</option>
-              <option value="Personal and family expenses">D. Personal and family expenses</option>
-              <option value="Credit card payments">E. Credit card payments</option>
-            </select>
+        <form (ngSubmit)="save()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Monthly & Daily Report Recipient Email</label>
+            <input type="email" class="form-control" [(ngModel)]="email" name="email" placeholder="example@gmail.com" required>
+            <small class="text-muted">Monthly and daily PDF/Excel reports will be sent to this address.</small>
           </div>
-          <div class="col-md-5">
-            <input type="text" class="form-control" [(ngModel)]="newCat.name" placeholder="Category Name">
-          </div>
-          <div class="col-md-2">
-            <button class="btn btn-success w-100" (click)="saveCategory()">
-              {{ newCat.categoryId ? 'Update' : 'Add' }}
-            </button>
-          </div>
-        </div>
 
-        <ul class="list-group">
-          <li *ngFor="let c of categories" class="list-group-item d-flex justify-content-between align-items-center">
-            <span><strong>{{ c.name }}</strong> <small class="text-muted">({{ c.group }})</small></span>
-            <button class="btn btn-sm btn-outline-secondary" (click)="editCategory(c)">Edit</button>
-          </li>
-        </ul>
+          <hr class="my-4">
+          <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock me-1"></i>Dashboard Security (1-Hour Session)</h6>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Update Login Password</label>
+            <input type="password" class="form-control" [(ngModel)]="newPassword" name="newPassword" placeholder="Leave blank to keep current password">
+            <small class="text-muted">Default password if not set: <code>admin123</code></small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Update Mobile Unlock Pattern (Dots 1–9)</label>
+            <input type="text" class="form-control" [(ngModel)]="newPattern" name="newPattern" placeholder="e.g. 1-2-3-6-9 (leave blank to keep current)">
+            <small class="text-muted">Grid numbers: Top row <code>1-2-3</code>, Middle <code>4-5-6</code>, Bottom <code>7-8-9</code>. Default: <code>1-2-3-6-9</code></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            {{ saving ? 'Saving...' : 'Save Settings' }}
+          </button>
+          <span *ngIf="savedMsg" class="text-success ms-3 fw-semibold">{{ savedMsg }}</span>
+        </form>
       </div>
     </div>
   `
 })
 export class SettingsComponent implements OnInit {
   email = '';
-  categories: Category[] = [];
-  newCat: Category = { group: 'Household expenses', name: '' };
+  newPassword = '';
+  newPattern = '';
+  saving = false;
+  savedMsg = '';
 
   constructor(private api: ApiService) {}
 
   ngOnInit(): void {
-    this.api.getSettings().subscribe(s => (this.email = s?.notification_email || ''));
-    this.loadCategories();
+    this.api.getSettings().subscribe({
+      next: s => (this.email = s['notification_email'] || '')
+    });
   }
 
-  loadCategories(): void {
-    this.api.getCategories().subscribe(c => (this.categories = c ?? []));
-  }
-
-  saveEmail(): void {
-    this.api.saveSettings(this.email).subscribe(() => alert('Notification email updated!'));
-  }
-
-  editCategory(cat: Category): void {
-    this.newCat = { ...cat };
-  }
-
-  saveCategory(): void {
-    if (!this.newCat.name?.trim()) return;
-    this.api.saveCategory(this.newCat).subscribe(() => {
-      this.newCat = { group: 'Household expenses', name: '' };
-      this.loadCategories();
+  save(): void {
+    this.saving = true;
+    this.savedMsg = '';
+    this.api.saveSettings({
+      email: this.email,
+      password: this.newPassword.trim(),
+      pattern: this.newPattern.trim()
+    }).subscribe({
+      next: () => {
+        this.saving = false;
+        this.newPassword = '';
+        this.newPattern = '';
+        this.savedMsg = 'Settings saved!';
+      },
+      error: err => {
+        this.saving = false;
+        alert(err.message);
+      }
     });
   }
 }

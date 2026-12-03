@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { LoadingService } from './services/loading.service';
+import { AuthService } from './services/auth.service';
 import { APP_VERSION } from './version';
 
 @Component({
@@ -16,6 +17,7 @@ export class AppComponent implements OnInit {
 
   constructor(
     public loadingService: LoadingService,
+    public auth: AuthService,
     private http: HttpClient
   ) {}
 
@@ -24,8 +26,7 @@ export class AppComponent implements OnInit {
   }
 
   checkForNewBuild(): void {
-    // Cache-busting timestamp ensures browser fetches fresh version.json from server
-    const url = `version.json?t=${Date.now()}`;
+    const url = `assets/version.json?t=${Date.now()}`;
     this.http.get<{ version: string }>(url).subscribe({
       next: (res) => {
         if (res?.version && res.version !== this.appVersion) {
@@ -33,13 +34,15 @@ export class AppComponent implements OnInit {
           this.updateAvailable = true;
         }
       },
-      error: () => {
-        // Ignore in local dev if version.json is not yet generated
-      }
+      error: () => {}
     });
   }
 
   reloadLatestBuild(): void {
     window.location.reload();
+  }
+
+  lockApp(): void {
+    this.auth.lock();
   }
 }

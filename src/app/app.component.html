@@ -1,7 +1,14 @@
-<div class="d-flex flex-column flex-md-row min-vh-100 bg-light">
+<ng-template #lockTemplate>
+  <app-lock-screen></app-lock-screen>
+</ng-template>
+
+<div *ngIf="auth.isUnlocked$ | async; else lockTemplate" class="d-flex flex-column flex-md-row min-vh-100 bg-light">
   <!-- Mobile Top Navbar -->
   <nav class="navbar navbar-dark bg-primary d-md-none px-3">
-    <span class="navbar-brand fw-bold"><i class="bi bi-wallet2 me-2"></i>My House Budget</span>
+    <span class="navbar-brand fw-bold d-flex align-items-center gap-2">
+      <img src="assets/logo.png" alt="Logo" width="30" height="30" class="rounded-circle bg-white p-1 object-fit-cover">
+      My House Budget
+    </span>
     <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
       <i class="bi bi-list fs-4"></i>
     </button>
@@ -9,7 +16,11 @@
 
   <!-- Desktop Left Sidebar -->
   <aside class="d-none d-md-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="width: 250px;">
-    <h5 class="fw-bold text-primary mb-4"><i class="bi bi-wallet2 me-2"></i>My House Budget</h5>
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <img src="assets/logo.png" alt="My House Budget Logo" width="38" height="38" class="rounded-3 shadow-sm object-fit-cover">
+      <h5 class="fw-bold text-primary mb-0">My House Budget</h5>
+    </div>
+
     <ul class="nav nav-pills flex-column gap-1 mb-auto">
       <li class="nav-item">
         <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
@@ -58,8 +69,11 @@
       </li>
     </ul>
 
-    <!-- Dynamic Build Version Footer -->
-    <div class="pt-3 mt-3 border-top text-center">
+    <!-- Lock App & Build Version Footer -->
+    <div class="pt-3 mt-3 border-top text-center d-flex flex-column gap-2">
+      <button class="btn btn-outline-danger btn-sm w-100" (click)="lockApp()">
+        <i class="bi bi-lock-fill me-1"></i>Lock App ({{ auth.getRemainingMinutes() }}m left)
+      </button>
       <span class="badge bg-light text-secondary border fw-normal">{{ appVersion }}</span>
     </div>
   </aside>
@@ -67,7 +81,10 @@
   <!-- Mobile Offcanvas Drawer -->
   <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
     <div class="offcanvas-header">
-      <h5 class="offcanvas-title fw-bold text-primary"><i class="bi bi-wallet2 me-2"></i>My House Budget</h5>
+      <div class="d-flex align-items-center gap-2">
+        <img src="assets/logo.png" alt="Logo" width="32" height="32" class="rounded-3 object-fit-cover">
+        <h5 class="offcanvas-title fw-bold text-primary mb-0">My House Budget</h5>
+      </div>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body d-flex flex-column">
@@ -82,7 +99,10 @@
         <li><a routerLink="/monthly-closing" routerLinkActive="active" class="nav-link"><i class="bi bi-lock me-2"></i>Monthly Closing</a></li>
         <li><a routerLink="/settings" routerLinkActive="active" class="nav-link"><i class="bi bi-gear me-2"></i>Settings</a></li>
       </ul>
-      <div class="pt-3 mt-3 border-top text-center">
+      <div class="pt-3 mt-3 border-top text-center d-flex flex-column gap-2">
+        <button class="btn btn-outline-danger btn-sm w-100" data-bs-dismiss="offcanvas" (click)="lockApp()">
+          <i class="bi bi-lock-fill me-1"></i>Lock App ({{ auth.getRemainingMinutes() }}m left)
+        </button>
         <span class="badge bg-light text-secondary border fw-normal">{{ appVersion }}</span>
       </div>
     </div>
@@ -90,7 +110,6 @@
 
   <!-- Main Content Area -->
   <main class="flex-grow-1 p-3 p-md-4 position-relative">
-    <!-- New Version Detected Banner -->
     <div *ngIf="updateAvailable" class="alert alert-info d-flex justify-content-between align-items-center shadow-sm mb-3">
       <div>
         <i class="bi bi-arrow-repeat me-2"></i>
@@ -99,7 +118,6 @@
       <button class="btn btn-sm btn-primary fw-semibold" (click)="reloadLatestBuild()">Update Now</button>
     </div>
 
-    <!-- Compact Centered Highlight Loader -->
     <div *ngIf="loadingService.loading$ | async" class="center-loader-box">
       <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
       <span class="fw-semibold text-dark small">Syncing with Google Sheets...</span>

@@ -8,9 +8,15 @@ import { DashboardSummary } from '../../models/budget.models';
   standalone: false,
   template: `
     <div class="container-fluid">
-      <!-- Top Header -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <h3 class="fw-bold mb-0">Dashboard Overview</h3>
+      <!-- Top Header with Brand Logo -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 bg-white p-3 rounded-3 shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+          <img src="assets/logo.png" alt="My House Budget Logo" width="48" height="48" class="rounded-3 shadow-sm object-fit-cover">
+          <div>
+            <h4 class="fw-bold mb-0">Dashboard Overview</h4>
+            <small class="text-muted">My House Budget Management</small>
+          </div>
+        </div>
         <input type="month" class="form-control w-auto" [(ngModel)]="selectedMonth" (change)="loadDashboard()">
       </div>
 

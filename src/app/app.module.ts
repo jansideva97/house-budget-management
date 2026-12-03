@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -14,6 +14,7 @@ import { DailyReportComponent } from './components/daily-report/daily-report.com
 import { MonthlyReportComponent } from './components/monthly-report/monthly-report.component';
 import { MonthlyClosingComponent } from './components/monthly-closing/monthly-closing.component';
 import { SettingsComponent } from './components/settings/settings.component';
+import { LockScreenComponent } from './components/lock-screen/lock-screen.component';
 import { LoadingInterceptor } from './services/loading.interceptor';
 
 @NgModule({
@@ -27,14 +28,14 @@ import { LoadingInterceptor } from './services/loading.interceptor';
     DailyReportComponent,
     MonthlyReportComponent,
     MonthlyClosingComponent,
-    SettingsComponent
+    SettingsComponent,
+    LockScreenComponent
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
     FormsModule,
-    ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,
+    AppRoutingModule
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }

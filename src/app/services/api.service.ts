@@ -1,66 +1,81 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Category, DashboardSummary, Transaction } from '../models/budget.models';
 
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  error?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private url = environment.apiUrl;
+  private baseUrl = environment.apiUrl;
   private token = environment.apiSecret;
-  private httpOptions = {
-    headers: new HttpHeaders({ 'Content-Type': 'text/plain;charset=utf-8' })
-  };
 
   constructor(private http: HttpClient) {}
 
-  private post<T>(action: string, payload: any = {}): Observable<T> {
-    const body = JSON.stringify({ ...payload, action, token: this.token });
-    return this.http.post<any>(this.url, body, this.httpOptions).pipe(
+  private get<T>(action: string, extraParams: { [key: string]: string } = {}): Observable<T> {
+    let params = new HttpParams().set('action', action).set('token', this.token);
+    Object.keys(extraParams).forEach(k => {
+      if (extraParams[k]) params = params.set(k, extraParams[k]);
+    });
+    return this.http.get<ApiResponse<T>>(this.baseUrl, { params }).pipe(
       map(res => {
         if (!res.success) throw new Error(res.error || 'API Error');
-        return res.data as T;
-      })
-    );
-  }
-
-  getDashboard(monthYear: string): Observable<DashboardSummary> {
-    return this.http.get<any>(`${this.url}?action=getDashboard&monthYear=${monthYear}&token=${this.token}`).pipe(
-      map(res => {
-        if (!res.success) throw new Error(res.error);
         return res.data;
       })
     );
   }
 
-  getCategories(): Observable<Category[]> {
-    return this.http.get<any>(`${this.url}?action=getCategories&token=${this.token}`).pipe(
-      map(res => res.data)
+  private post<T>(action: string, payload: any): Observable<T> {
+    return this.http.post<ApiResponse<T>>(
+      this.baseUrl,
+      JSON.stringify({ action, token: this.token, ...payload }),
+      { headers: { 'Content-Type': 'text/plain;charset=utf-8' } }
+    ).pipe(
+      map(res => {
+        if (!res.success) throw new Error(res.error || 'API Error');
+        return res.data;
+      })
     );
   }
 
-  saveCategory(cat: Category): Observable<any> {
-    return this.post('saveCategory', cat);
+  getDashboard(monthYear: string): Observable<DashboardSummary> {
+    return this.get<DashboardSummary>('getDashboard', { monthYear });
   }
 
-  saveTransaction(tx: Transaction): Observable<any> {
-    return this.post('saveTransaction', tx);
+  getCategories(): Observable<Category[]> {
+    return this.get<Category[]>('getCategories');
   }
 
-  updateTransaction(tx: Transaction): Observable<any> {
-    return this.post('updateTransaction', tx);
+  saveCategory(cat: Partial<Category>): Observable<any> {
+    return this.post<any>('saveCategory', cat);
+  }
+
+  saveTransaction(tx: Partial<Transaction>): Observable<any> {
+    return this.post<any>('saveTransaction', tx);
+  }
+
+  updateTransaction(tx: Partial<Transaction>): Observable<any> {
+    return this.post<any>('updateTransaction', tx);
   }
 
   deleteTransaction(transactionId: string): Observable<any> {
-    return this.post('deleteTransaction', { transactionId });
+    return this.post<any>('deleteTransaction', { transactionId });
   }
 
   getTransactionsByDate(date: string): Observable<Transaction[]> {
-    return this.http.get<any>(`${this.url}?action=getTransactionsByDate&date=${date}&token=${this.token}`).pipe(
-      map(res => res.data)
-    );
+    return this.get<Transaction[]>('getTransactionsByDate', { date });
   }
-sendMonthlyEmail(payload: {
+
+  closeMonth(payload: { monthYear: string; fileName: string; emailStatus: string }): Observable<any> {
+    return this.post<any>('closeMonth', payload);
+  }
+
+  sendMonthlyEmail(payload: {
     reportType?: 'DAILY' | 'MONTHLY';
     reportTitle?: string;
     monthYear: string;
@@ -81,18 +96,16 @@ sendMonthlyEmail(payload: {
   }): Observable<any> {
     return this.post<any>('sendMonthlyReportEmail', payload);
   }
-  closeMonth(payload: { monthYear: string; fileName: string; emailStatus: string }): Observable<any> {
-    return this.post('closeMonth', payload);
+
+  getSettings(): Observable<{ [key: string]: string }> {
+    return this.get<{ [key: string]: string }>('getSettings');
   }
 
-  getSettings(): Observable<any> {
-    return this.http.get<any>(`${this.url}?action=getSettings&token=${this.token}`).pipe(
-      map(res => res.data)
-    );
+  saveSettings(payload: { email?: string; password?: string; pattern?: string }): Observable<any> {
+    return this.post<any>('saveSettings', payload);
   }
 
-  saveSettings(email: string): Observable<any> {
-    return this.post('saveSettings', { email });
+  verifyLogin(payload: { mode: 'PASSWORD' | 'PATTERN'; password?: string; pattern?: string }): Observable<{ authenticated: boolean; expiresInMs: number }> {
+    return this.post<{ authenticated: boolean; expiresInMs: number }>('verifyLogin', payload);
   }
-  
 }
